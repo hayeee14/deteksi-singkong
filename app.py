@@ -69,7 +69,6 @@ header[data-testid="stHeader"] {background: transparent;}
 
 
 WIB = timezone(timedelta(hours=7))
-KOLOM = ["Waktu", "File", "Hasil", "Probabilitas"]
 
 
 @st.cache_resource
@@ -110,13 +109,10 @@ def isi_akun(user, sandi):
 def form_login():
     st.markdown("""
     <style>
+    [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none;}
     .login-kepala {text-align:center; margin: 14px 0 6px;}
     .login-lencana {display:inline-block; background:#d1fae5; color:#065f46; font-size:.8rem; font-weight:600;
                  padding:5px 14px; border-radius:99px; margin-bottom:10px;}
-    .login-ikon {width:72px; height:72px; border-radius:50%; margin:0 auto 12px;
-                 display:flex; align-items:center; justify-content:center; font-size:2.2rem;
-                 background:linear-gradient(135deg,#065f46,#16a34a);
-                 box-shadow:0 8px 20px rgba(6,95,70,.3);}
     .login-kepala h2 {margin:0; padding:0; color:#065f46; font-size:1.6rem;}
     .login-kepala p {margin:6px 0 0; color:#6b7280 !important;}
     [data-testid="stForm"] {background:#fff; border:1px solid #d1fae5; border-radius:18px;
@@ -129,12 +125,11 @@ def form_login():
     .demo-judul {font-size:.75rem; font-weight:700; letter-spacing:.06em; color:#6b7280; margin:18px 0 8px;}
     .demo-kartu {font-size:.9rem; line-height:1.55;}
     .demo-kartu code {font-size:.78rem; white-space:nowrap;}
-    .login-catatan {text-align:center; font-size:.85rem; color:#6b7280; margin-top:10px;}
     </style>
     <div class="login-kepala">
       <div class="login-lencana">🌿 Sistem Deteksi Penyakit Daun Singkong</div>
-      <h2>Masuk ke Dashboard</h2>
-      <p>Login untuk melihat grafik dan riwayat deteksi</p>
+      <h2>Masuk ke Aplikasi</h2>
+      <p>Silakan login untuk menggunakan aplikasi</p>
     </div>
     """, unsafe_allow_html=True)
     _, tengah, _ = st.columns([1, 3, 1])
@@ -166,8 +161,6 @@ def form_login():
                             unsafe_allow_html=True)
                         st.button("1-Klik Isi", key=f"isi_{u}", width="stretch",
                                   on_click=isi_akun, args=(u, str(p)))
-        st.markdown('<div class="login-catatan">Halaman Deteksi bisa dipakai tanpa login.</div>',
-                    unsafe_allow_html=True)
 
 
 def halaman_deteksi():
@@ -267,27 +260,26 @@ def halaman_tentang():
                "tetap akan diberi salah satu label.")
 
 
+if not st.session_state.get("admin"):
+    form_login()
+    st.stop()
+
 with st.sidebar:
     st.markdown("### 🌿 Menu")
-    admin = st.session_state.get("admin")
     menu = st.radio("Halaman", ["🔍 Deteksi", "📊 Dashboard", "🗂️ Riwayat", "ℹ️ Tentang Model"],
                     label_visibility="collapsed")
     st.divider()
-    if admin:
-        st.caption(f"Masuk sebagai **{admin}**")
-        if st.button("Keluar"):
-            st.session_state.pop("admin", None)
-            st.rerun()
-    else:
-        st.caption("Dashboard dan Riwayat khusus admin.")
+    st.caption(f"Masuk sebagai **{st.session_state['admin']}**")
+    if st.button("Keluar"):
+        st.session_state.pop("admin", None)
+        st.session_state.pop("lg_pass", None)
+        st.rerun()
 
 if menu == "🔍 Deteksi":
     halaman_deteksi()
-elif menu == "ℹ️ Tentang Model":
-    halaman_tentang()
-elif not admin:
-    form_login()
 elif menu == "📊 Dashboard":
     halaman_dashboard()
-else:
+elif menu == "🗂️ Riwayat":
     halaman_riwayat()
+else:
+    halaman_tentang()
